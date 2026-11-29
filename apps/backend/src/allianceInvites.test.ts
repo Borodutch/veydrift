@@ -168,6 +168,35 @@ describe("paid alliance invites", () => {
     expect(JSON.stringify(body)).not.toContain(secret);
   });
 
+  test("keys the redemption limit on X-Real-IP, not a client-sent X-Forwarded-For", async () => {
+    const previous = process.env.VEYDRIFT_TRUST_PROXY_HEADERS;
+    process.env.VEYDRIFT_TRUST_PROXY_HEADERS = "true";
+    try {
+      const handler = createRequestHandler({
+        config: config(),
+        paidAllianceInviteReader: {
+          invite: async () => state,
+          canRecoverAllianceInvites: async () => true,
+        },
+        role: "writer",
+        chainSync: new ChainSyncService(config(), undefined),
+      });
+      const redeem = (realIp: string, forwarded: string) => handler(new Request("http://test/alliance-invites/redeem", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-real-ip": realIp, "x-forwarded-for": `${forwarded},${realIp}, 172.70.0.1` },
+        body: "{}",
+      }));
+      for (let index = 0; index < 10; index += 1) {
+        expect((await redeem("198.51.100.7", `1.2.3.${index}`)).status).not.toBe(429);
+      }
+      expect((await redeem("198.51.100.7", "1.2.3.99")).status).toBe(429);
+      expect((await redeem("198.51.100.8", "1.2.3.99")).status).not.toBe(429);
+    } finally {
+      if (previous === undefined) delete process.env.VEYDRIFT_TRUST_PROXY_HEADERS;
+      else process.env.VEYDRIFT_TRUST_PROXY_HEADERS = previous;
+    }
+  });
+
   test("encrypts recoverable secrets at rest and requires a signed officer/owner viewer", async () => {
     const directory = mkdtempSync(join(tmpdir(), "veydrift-paid-invite-"));
     try {

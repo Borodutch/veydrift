@@ -1659,8 +1659,7 @@ export function createRequestHandler(dependencies: ServerDependencies = {}): (re
         if (!paidAllianceInviteReader || !loaded.config.paidAllianceInviteSignerPrivateKey) {
           return Response.json({ error: "paid_alliance_invite_redemption_unavailable", message: "Private invite redemption is not enabled on this backend." }, { headers: corsHeaders, status: 503 });
         }
-        const remote = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-        if (!paidAllianceInviteRateLimiter.consume(remote)) {
+        if (!paidAllianceInviteRateLimiter.consume(requestClientKey(request) ?? "unknown")) {
           return Response.json({ error: "paid_alliance_invite_rate_limited" }, { headers: corsHeaders, status: 429 });
         }
         const body = await readJsonBody(request);
