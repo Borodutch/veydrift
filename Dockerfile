@@ -10,7 +10,10 @@ FROM oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a3
 FROM node:22.23.5-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS base
 # The image's bundled npm is dropped: every stage installs and runs with Bun or plain
 # node, and npm's own dependencies carry CVEs no Node 22 release fixes.
+# `apt-get upgrade` pulls Debian security fixes (bookworm-security) the image tag
+# doesn't ship yet; the layer is cached, so a later DSA needs a no_cache redeploy.
 RUN apt-get update \
+  && apt-get upgrade -y \
   && apt-get install -y --no-install-recommends ca-certificates fontconfig fonts-dejavu-core \
   && rm -rf /var/lib/apt/lists/* \
     /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx

@@ -50,3 +50,7 @@ test("sitemap.xml lists exactly the pages the image prerenders", () => {
 test("the base image drops the bundled npm", () => {
   assert.ok(stages.base.includes("/usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx"));
 });
+
+test("the base image applies Debian security upgrades", () => {
+  assert.match(stages.base, /apt-get upgrade -y/);
+});
