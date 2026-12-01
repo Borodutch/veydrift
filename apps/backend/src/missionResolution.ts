@@ -1341,6 +1341,9 @@ export class ViemMissionResolutionChainClient implements MissionResolutionChainC
       return block.number;
     }));
     if (stored) {
+      // A finalized receipt cannot reorg, so re-reading its block proves nothing, and a pruned
+      // node (4444) would block admission forever once the frontier stops advancing (#1206).
+      if (stored.finalized) return stored;
       // Retirement needs a containing-header observation AFTER finalized identity.
       // Otherwise an ordinary reorg during the finality reads can promote an old
       // branch receipt and irreversibly discard both signed envelopes.

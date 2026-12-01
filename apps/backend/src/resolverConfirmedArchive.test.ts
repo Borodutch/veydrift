@@ -219,6 +219,21 @@ test("missing finality retains evidence but does not stop ordinary admission; di
   } finally { bad.close(); }
 });
 
+test("a finalized frontier keeps admission open after the node prunes its block (#1206)", async () => {
+  const f = fixture();
+  try {
+    for (let n = 0; n < 3; n++) await f.submit();
+    f.finality(2000n);
+    await f.reconcile(); // promotes the rows, including the frontier, to finalized
+    expect(f.db.query("SELECT status FROM resolver_prepared_intents ORDER BY nonce DESC LIMIT 1").get()).toEqual({ status: "finalized" });
+    f.onHeader((n) => { if (n < 1003n) throw new Error("pruned history unavailable: requested " + n); });
+    await f.reconcile();
+    expect(f.client.admissionSnapshot()?.blockedReason).toBeNull();
+    await f.submit();
+    expect(f.counters().sends).toBe(4);
+  } finally { f.close(); }
+});
+
 test("confirmed retention cap stops before signing, retains all bytes, and finality drains bounded pages", async () => {
   const f = fixture(36);
   try {
