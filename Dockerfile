@@ -7,7 +7,7 @@ FROM oven/bun:1.4.5-debian@sha256:3dddea58e1f8f2240eca906b023fedb944f9a8352515a3
 
 # Node.js 22.24.0, Bun 1.4.5, and fontconfig with the
 # DejaVu fonts for the OG-card renderer (sharp). Cached until this block changes.
-FROM node:22.24.0-bookworm-slim@sha256:bb1bfa8eeb0ecbb463fc52f1b689d147b73f53cc57ab6cf0d22eb27504e27070 AS base
+FROM node:22.24.0-bookworm-slim@sha256:c88745c2d38bc82ba20d2bdfdb18423b1d2b8968dbcfc6dbae140044ed14b31e AS base
 # The image's bundled npm is dropped: every stage installs and runs with Bun or plain
 # node, and npm's own dependencies carry CVEs no Node 22 release fixes.
 # `apt-get upgrade` pulls Debian security fixes (bookworm-security) the image tag
