@@ -2,6 +2,7 @@ import { landingImage } from "../landingImage";
 import { ArrowRight, ExternalLink, GitFork } from "lucide-preact";
 import { TELEGRAM_SUPPORT_URL } from "../supportLinks";
 import { TelegramIcon } from "./TelegramIcon";
+import { FeedbackButton } from "./FeedbackButton";
 
 type SiteSection = "home" | "docs" | "calculator";
 
@@ -24,7 +25,7 @@ export function SiteHeader({ current, overlay = false, wide = false }: { current
           <span className="relative grid h-8 w-8 place-items-center overflow-hidden rounded-full ring-1 ring-cyan-300/40 transition group-hover:ring-cyan-200/80">
             <img alt="" className="h-full w-full scale-125 object-cover" {...landingImage("/assets/game/style-pass/generated/planets/crystal-violet.webp", "32px")} />
           </span>
-          <span className="text-sm font-semibold uppercase tracking-[0.32em] text-white">Veydrift</span>
+          <span className="text-sm font-semibold uppercase tracking-[0.32em] text-white max-[359px]:sr-only">Veydrift</span>
         </a>
         <nav aria-label="Site" className="ml-4 hidden items-center gap-0.5 text-sm md:flex">
           {links.map((link) => link.key === current ? (
@@ -52,6 +53,7 @@ export function SiteHeader({ current, overlay = false, wide = false }: { current
           >
             <TelegramIcon className="h-4 w-4" />
           </a>
+          <FeedbackButton className="grid h-9 w-9 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.06] hover:text-white" iconSize={16} />
           <a
             aria-label="Veydrift on GitHub"
             className="hidden h-9 w-9 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.06] hover:text-white sm:grid"

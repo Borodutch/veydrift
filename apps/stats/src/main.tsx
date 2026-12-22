@@ -7,6 +7,7 @@ import {
   Crosshair,
   ExternalLink,
   Globe2,
+  MessageSquare,
   Orbit,
   Radio,
   Rocket,
@@ -14,6 +15,7 @@ import {
   Sparkles,
   Users
 } from "lucide-preact";
+import { feedbackMailHere, openFeedbackMail, SUPPORT_EMAIL, type FeedbackMail } from "./feedback";
 import "./styles.css";
 
 // Stats are served by this isolated service. Keeping the read same-origin
@@ -51,6 +53,53 @@ const metricLabels: Record<ActivityMetric, string> = {
   transactions: "Transactions", events: "Events", fleetMissions: "Fleets launched", battles: "Battles resolved"
 };
 type ActivityRange = 7 | 14 | 30;
+
+/** *Feedback* (board #1699): opens the support email, then offers the details to copy, since a page can't tell
+ *  whether a mail app took the link. */
+function FeedbackButton() {
+  const [offer, setOffer] = useState<{ mail: FeedbackMail; copied?: boolean } | null>(null);
+  useEffect(() => {
+    // The hand-copy state stays until dismissed: selecting text on a phone can take longer than the timeout.
+    if (!offer || offer.copied === false) return;
+    const timer = setTimeout(() => setOffer(null), 10_000);
+    return () => clearTimeout(timer);
+  }, [offer]);
+  return (
+    <>
+      <button
+        type="button"
+        class="enter-link feedback-link"
+        aria-label="Send feedback"
+        title="Send feedback"
+        onClick={() => {
+          const mail = feedbackMailHere("Stats");
+          openFeedbackMail(mail);
+          setOffer({ mail });
+        }}
+      >
+        <MessageSquare size={15} /> <span>Feedback</span>
+      </button>
+      {offer && (
+        <div class="feedback-toast" role="status">
+          <div>
+            <p>{offer.copied === true ? `Copied. Send them to ${SUPPORT_EMAIL}.` : offer.copied === false ? "Copying didn't work, so send this in an email:" : "No email opened? Copy the address and details, then paste them into an email."}</p>
+            {offer.copied === false && <pre>{offer.mail.text}</pre>}
+          </div>
+          {offer.copied === undefined && (
+            <button
+              type="button"
+              onClick={() => new Promise<void>((resolve) => resolve(navigator.clipboard.writeText(offer.mail.text)))
+                .then(() => setOffer({ mail: offer.mail, copied: true }), () => setOffer({ mail: offer.mail, copied: false }))}
+            >
+              Copy
+            </button>
+          )}
+          <button type="button" aria-label="Dismiss" onClick={() => setOffer(null)}>×</button>
+        </div>
+      )}
+    </>
+  );
+}
 
 function shortAddress(address: string): string {
   return `${address.slice(0, 6)}…${address.slice(-4)}`;
@@ -248,6 +297,7 @@ function App() {
         </a>
         <div class="nav-actions">
           <span class="network"><i /> BASE MAINNET</span>
+          <FeedbackButton />
           <a href="https://veydrift.com" class="enter-link">Enter universe <ArrowUpRight size={15} /></a>
         </div>
       </nav>

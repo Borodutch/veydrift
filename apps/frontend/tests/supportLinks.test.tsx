@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ComponentChildren, VNode } from "preact";
 import { SiteHeader } from "../src/components/SiteHeader";
+import { FeedbackButton } from "../src/components/FeedbackButton";
 import { TopBar } from "../src/components/TopBar";
 import { TELEGRAM_SUPPORT_URL } from "../src/supportLinks";
 
@@ -36,6 +37,23 @@ describe("Telegram support links", () => {
     expect(link?.props?.title).toBe("Veydrift documentation");
   });
 });
+
+describe("Feedback buttons", () => {
+  test("public pages' header has one", () => {
+    expect(feedbackButtonsIn(SiteHeader({ current: "home", overlay: true }))).toHaveLength(1);
+  });
+
+  test("the game's top bar has one on phones and one on wider screens, outside the More popover", () => {
+    expect(feedbackButtonsIn(renderTopBar())).toHaveLength(2);
+    expect(feedbackButtonsIn(TopBar({ caps: { metal: 0, crystal: 0, deuterium: 0 }, isWalletConnected: false, rates: { metal: 0, crystal: 0, deuterium: 0 }, resourceStatus: "ready" }))).toHaveLength(2);
+    const more = elementNodes(renderTopBar()).find((item) => item.type === "details");
+    expect(feedbackButtonsIn(more?.props?.children as ComponentChildren)).toHaveLength(0);
+  });
+});
+
+function feedbackButtonsIn(node: ComponentChildren): VNode[] {
+  return elementNodes(node).filter((item) => item.type === FeedbackButton);
+}
 
 function renderTopBar(): ComponentChildren {
   return TopBar({

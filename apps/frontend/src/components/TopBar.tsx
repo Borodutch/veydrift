@@ -9,6 +9,7 @@ import { TELEGRAM_SUPPORT_URL } from "../supportLinks";
 import { TelegramIcon } from "./TelegramIcon";
 import { detailsCloseOutsideRef } from "./modalDismiss";
 import { SoundToggle } from "./SoundToggle";
+import { FeedbackButton } from "./FeedbackButton";
 import { Skeleton, SkeletonRegion } from "./Skeleton";
 
 const formatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -162,37 +163,40 @@ export function TopBar({ resources, resourceScope, rates, caps, crawlerProductio
                   )}
                 </>
               )}
-              {/* Mobile tucks support, docs and sound into one popover so the resource row stays balanced. */}
-              <details className="group relative sm:hidden" data-close-outside ref={detailsCloseOutsideRef}>
-                <summary
-                  aria-label="More: support, docs and sound"
-                  className="grid h-7 w-7 cursor-pointer list-none place-items-center rounded-full text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 group-open:text-cyan-200 [&::-webkit-details-marker]:hidden"
-                  title="More"
-                >
-                  <MoreHorizontal aria-hidden="true" size={16} />
-                </summary>
-                <div className="surface absolute right-0 top-full z-50 mt-2 flex items-center gap-0.5 rounded-lg p-1 shadow-2xl shadow-black/60">
-                  <a
-                    aria-label="Telegram support"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-signal transition hover:bg-white/[0.06] sm:hidden"
-                    href={TELEGRAM_SUPPORT_URL}
-                    rel="noopener noreferrer"
-                    target="_blank"
-                    title="Telegram support"
+              {/* Feedback stays one tap away on phones; support, docs and sound tuck into one popover so the resource row stays balanced. */}
+              <div className="flex items-center sm:hidden">
+                <FeedbackButton className="grid h-7 w-7 place-items-center rounded-full text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60" />
+                <details className="group relative sm:hidden" data-close-outside ref={detailsCloseOutsideRef}>
+                  <summary
+                    aria-label="More: support, docs and sound"
+                    className="grid h-7 w-7 cursor-pointer list-none place-items-center rounded-full text-slate-400 transition hover:bg-white/[0.06] hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/60 group-open:text-cyan-200 [&::-webkit-details-marker]:hidden"
+                    title="More"
                   >
-                    <TelegramIcon className="h-4 w-4" />
-                  </a>
-                  <a
-                    aria-label="Veydrift documentation"
-                    className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.06] hover:text-white sm:hidden"
-                    href="/docs"
-                    title="Veydrift documentation"
-                  >
-                    <CircleHelp className="h-4 w-4" size={16} strokeWidth={2} />
-                  </a>
-                  <SoundToggle className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.06] hover:text-white sm:hidden" />
-                </div>
-              </details>
+                    <MoreHorizontal aria-hidden="true" size={16} />
+                  </summary>
+                  <div className="surface absolute right-0 top-full z-50 mt-2 flex items-center gap-0.5 rounded-lg p-1 shadow-2xl shadow-black/60">
+                    <a
+                      aria-label="Telegram support"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-signal transition hover:bg-white/[0.06] sm:hidden"
+                      href={TELEGRAM_SUPPORT_URL}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                      title="Telegram support"
+                    >
+                      <TelegramIcon className="h-4 w-4" />
+                    </a>
+                    <a
+                      aria-label="Veydrift documentation"
+                      className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.06] hover:text-white sm:hidden"
+                      href="/docs"
+                      title="Veydrift documentation"
+                    >
+                      <CircleHelp className="h-4 w-4" size={16} strokeWidth={2} />
+                    </a>
+                    <SoundToggle className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-slate-300 transition hover:bg-white/[0.06] hover:text-white sm:hidden" />
+                  </div>
+                </details>
+              </div>
             </div>
             {queue && <span className="inline-flex h-6 max-w-40 items-center truncate rounded bg-white/10 px-2 text-xs leading-none text-slate-300">{queue.label}</span>}
             {researchQueue && <span className="inline-flex h-6 max-w-40 items-center truncate rounded bg-cyan-300/10 px-2 text-xs leading-none text-cyan-200">{researchQueue.label}</span>}
@@ -210,6 +214,10 @@ export function TopBar({ resources, resourceScope, rates, caps, crawlerProductio
               <TelegramIcon className="h-3.5 w-3.5" />
               <span className="sr-only lg:not-sr-only">Telegram</span>
             </a>
+            <FeedbackButton
+              className="hidden h-7 w-7 shrink-0 items-center justify-center rounded border border-white/15 bg-white/[0.06] text-[11px] font-semibold leading-none text-slate-200 transition hover:bg-white/10 hover:text-white sm:inline-flex lg:w-auto lg:gap-1.5 lg:px-2"
+              label={<span className="sr-only lg:not-sr-only">Feedback</span>}
+            />
             <a
               aria-label="Veydrift documentation"
               className="hidden h-7 w-7 shrink-0 items-center justify-center rounded border border-cyan-300/35 bg-cyan-300/10 text-cyan-100 transition hover:bg-cyan-300/20 sm:inline-flex"
