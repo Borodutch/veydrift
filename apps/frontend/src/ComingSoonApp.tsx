@@ -167,6 +167,17 @@ export function ComingSoonApp({
       <FeedSection />
       <AlliancesSection />
       <AlphaSection />
+      <footer className="relative z-10 mx-auto max-w-7xl px-5 pb-10 text-sm leading-6 text-slate-300 sm:px-8 lg:px-10">
+        Also from Borodutch Labs:{" "}
+        <a
+          className="underline"
+          href="https://getplaintext.org/"
+          onClick={() => (window as { lumen?: (event: string, detail: string) => void }).lumen?.("sister", "plaintext")}
+        >
+          Plaintext
+        </a>{" "}
+        is our open-source, post-quantum password manager where the server only stores ciphertext, free to self-host or $3.49 a year on Plaintext Cloud.
+      </footer>
     </main>
   );
 }
