@@ -52,6 +52,8 @@
   },
   "overrides": {
     "axios": "^1.21.1",
+    "domutils": "^4.1.0",
+    "es-toolkit": "^1.53.1",
     "ethers": {
       "ws": "^8.23.0"
     },
